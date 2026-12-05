@@ -23,7 +23,8 @@ const handler = async (ctx: Context): Promise<Data> => {
     const $: CheerioAPI = load(response);
     const language = ($('html').attr('lang') ?? 'zh-CN') as Language;
 
-    let items: DataItem[] = $('div.article_1')
+    // the hot articles block repeats posts from the latest lists
+    let items: DataItem[] = $('div.new_article div.article_1, div.latestArticle div.article_1')
         .slice(0, limit)
         .toArray()
         .map((el) => {
@@ -71,6 +72,12 @@ const handler = async (ctx: Context): Promise<Data> => {
                     const $$: CheerioAPI = load(detailResponse);
 
                     const title: string = $$('p.infoTitle_left').text();
+
+                    // detail pages may serve an Aliyun WAF captcha, keep the list item then
+                    if (!title) {
+                        return item;
+                    }
+
                     const description: string | undefined = renderDescription({
                         description: $$('div.articleContent').html() ?? undefined,
                     });
